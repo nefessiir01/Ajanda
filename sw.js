@@ -1,5 +1,5 @@
 /* Ajandam – çevrimdışı çalışma */
-var SURUM = "ajanda-v2";
+var SURUM = "ajanda-v4";
 var DOSYALAR = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function(e){
     e.waitUntil(caches.open(SURUM).then(function(c){ return c.addAll(DOSYALAR); }).then(function(){ return self.skipWaiting(); }));

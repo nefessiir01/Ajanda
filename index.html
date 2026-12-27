@@ -136,6 +136,14 @@ form.yeni input{flex:1;min-width:0;border:1px solid var(--cizgi);background:rgba
 @media (prefers-color-scheme:dark){form.yeni input{background:rgba(0,0,0,.25);}}
 form.yeni input[type=time]{flex:none;width:112px;}
 form.yeni button{flex:none;width:40px;border:0;border-radius:8px;background:linear-gradient(135deg,var(--altin-a),var(--altin) 55%,var(--altin-k));color:#1a1203;font-size:22px;line-height:1;font-weight:bold;}
+.ow{margin-top:8px;}
+.tk{margin-top:4px;border:1px solid var(--cizgi);background:none;border-radius:8px;padding:7px 12px;font-size:14px;color:var(--vurgu);}
+li.o .z.t{opacity:.8;filter:none;}
+.hos h2{font-size:24px;}
+.hos p{font-size:15px;line-height:1.5;margin:0 0 12px;}
+.hos input[type=text]{width:100%;border:1px solid var(--cizgi);background:rgba(255,255,255,.45);border-radius:10px;padding:12px;font-size:20px;letter-spacing:.15em;text-align:center;margin:4px 0 14px;}
+@media (prefers-color-scheme:dark){.hos input[type=text]{background:rgba(0,0,0,.25);}}
+.bas{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:18px;color:#1a1203;font-weight:bold;background:linear-gradient(135deg,var(--altin-a),var(--altin) 55%,var(--altin-k));}
 .bos{color:var(--soluk);font-style:italic;font-size:15px;padding:6px 2px;}
 .tasi{margin-top:10px;border:1px solid var(--cizgi);background:none;border-radius:8px;padding:7px 12px;font-size:14px;color:var(--vurgu);}
 .ruh{display:flex;gap:6px;margin:2px 0 12px;}
@@ -248,11 +256,26 @@ form.yeni button{flex:none;width:40px;border:0;border-radius:8px;background:line
   <button class="mb" id="mKur" style="display:none">🖥 Masaüstüne kur<small>Kendi penceresinde, tarayıcı çubuğu olmadan açılır; simgesi masaüstüne ve görev çubuğuna eklenir.</small></button>
   <button class="mb" id="mYedek">💾 Yedek al<small id="mYedekAlt"></small></button>
   <button class="mb" id="mYukle">📂 Yedekten geri yükle<small>Daha önce aldığın .json dosyasını seç.</small></button>
+  <button class="mb" id="mHat">⏰ Takvim hatırlatması<small id="mHatAlt"></small></button>
+  <button class="mb" id="mHediye">🎁 Ajandayı birine hediye et<small>Bağlantıyı WhatsApp'ta ya da başka yerde paylaş. Herkesin ajandası kendi telefonunda, ayrı ayrı olur.</small></button>
   <button class="mb" id="mBildirim">🔔 Bildirimleri aç<small id="mBildirimAlt"></small></button>
   <button class="mb" id="mBaslik">✏️ Kapağı düzenle (harfler, başlık, yıl)<small id="mBaslikAlt"></small></button>
   <button class="mb" id="mKapak">📕 Açılışta kapağı göster<small id="mKapakAlt"></small></button>
   <div class="bilgi" id="bilgi"></div>
   <input type="file" id="dosya" accept=".json,application/json" hidden>
+</div></div>
+
+<div class="kat" id="katTak"><div class="kutu"><button class="kapat" data-k="katTak">×</button><h2>Telefon takvimine ekle</h2>
+  <button class="mb" id="tkIndir">📥 Takvim dosyası indir (alarmlı)<small>İndirince bildirimden ya da İndirilenler'den dosyaya dokun, <b>Takvim</b>'i seç. Alarmı telefon çalar; ajanda kapalı ya da internetsiz olsa da çalışır.</small></button>
+  <button class="mb" id="tkGoogle">🗓 Google Takvim'de aç<small>Etkinlik hazır gelir. Hatırlatma, Google Takvim'deki varsayılan ayarına göre olur.</small></button>
+</div></div>
+
+<div class="kat hos" id="katHos"><div class="kutu"><h2>Hoş geldin 🎁</h2>
+  <p>Bu ajanda sana özel. Notların, görevlerin ve günlüğün <b>sadece bu telefonda</b> durur, kimse göremez.</p>
+  <p>Kapağın üstünde hangi harfler yazsın? (örneğin adının baş harfleri)</p>
+  <input type="text" id="hosHarf" maxlength="12" placeholder="örn. S O A" autocomplete="off">
+  <button class="bas" id="hosBasla">Başla</button>
+  <div class="bilgi">Daha sonra menüden “Kapağı düzenle” ile değiştirebilirsin.</div>
 </div></div>
 
 <div id="toast"></div>
@@ -318,9 +341,9 @@ function solSayfa(t){
       '<h3>Yapılacaklar</h3><ul class="gl"></ul>' +
       '<form class="yeni fg"><input type="text" placeholder="Yeni görev…" maxlength="300" enterkeyhint="done"><button type="submit" aria-label="Ekle">+</button></form>' +
       '<div class="tw"></div>' +
-      '<h3>Randevular</h3><ul class="ol"></ul>' +
+      '<h3>Randevular</h3><ul class="ol"></ul><div class="ow"></div>' +
       '<form class="yeni fo"><input type="time"><input type="text" placeholder="Randevu…" maxlength="200" enterkeyhint="done"><button type="submit" aria-label="Ekle">+</button></form>';
-    var gl = $(".gl", sf), ol = $(".ol", sf), tw = $(".tw", sf);
+    var gl = $(".gl", sf), ol = $(".ol", sf), tw = $(".tw", sf), ow = $(".ow", sf);
 
     function gorevYaz(){
         var g = G(t); gl.innerHTML = "";
@@ -358,14 +381,17 @@ function solSayfa(t){
             var li = el("li", "o");
             var s = el("span", "s"); s.textContent = x.s || "—";
             var m = el("span", "m"); m.textContent = x.t; m.contentEditable = "true"; m.spellcheck = false;
-            var z = el("button", "z" + (x.h ? " on" : ""), "🔔"); z.type = "button"; z.title = "Hatırlat";
+            var tkb = el("button", "z t", "📅"); tkb.type = "button"; tkb.title = "Telefon takvimine ekle"; tkb.onclick = function(){ takvimeVer([x], t); };
+            var z = el("button", "z" + (x.h ? " on" : ""), "🔔"); z.type = "button"; z.title = "Uygulama açıkken hatırlat";
             var sil = el("button", "x", "×"); sil.type = "button"; sil.title = "Sil";
             z.onclick = function(){ x.h = !x.h; z.classList.toggle("on", !!x.h); if(x.h) bildirimIste(); degisti(); };
             m.onblur = function(){ var v = m.textContent.trim(); if(!v){ g.o.splice(g.o.indexOf(x), 1); olayYaz(); } else x.t = v; degisti(); };
             m.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); m.blur(); } };
             sil.onclick = function(){ g.o.splice(g.o.indexOf(x), 1); olayYaz(); degisti(); };
-            li.appendChild(s); li.appendChild(m); li.appendChild(z); li.appendChild(sil); ol.appendChild(li);
+            li.appendChild(s); li.appendChild(m); li.appendChild(tkb); li.appendChild(z); li.appendChild(sil); ol.appendChild(li);
         });
+        ow.innerHTML = "";
+        if(g.o.length > 1){ var hb = el("button", "tk", "📅 Bu günün tüm randevularını takvime ekle"); hb.type = "button"; hb.onclick = function(){ takvimeVer(g.o.slice(), t); }; ow.appendChild(hb); }
     }
     gorevYaz(); tasiYaz(); olayYaz();
     var fg = $(".fg", sf), fo = $(".fo", sf);
@@ -617,9 +643,9 @@ function kapakYaz(){
 }
 
 /* ---------- arama ---------- */
-function kapatHepsi(){ Array.prototype.forEach.call(document.querySelectorAll(".kat"), function(k){ k.classList.remove("ac"); }); }
+function kapatHepsi(){ Array.prototype.forEach.call(document.querySelectorAll(".kat"), function(k){ if(k.id !== "katHos") k.classList.remove("ac"); }); }
 Array.prototype.forEach.call(document.querySelectorAll(".kapat"), function(b){ b.onclick = kapatHepsi; });
-Array.prototype.forEach.call(document.querySelectorAll(".kat"), function(k){ k.addEventListener("mousedown", function(e){ if(e.target === k) kapatHepsi(); }); });
+Array.prototype.forEach.call(document.querySelectorAll(".kat"), function(k){ k.addEventListener("mousedown", function(e){ if(e.target === k && k.id !== "katHos") kapatHepsi(); }); });
 $("#bAra").onclick = function(){ if(kapakKapali()) kapakAc(); $("#katAra").classList.add("ac"); $("#araGir").value = ""; $("#araSonuc").innerHTML = ""; setTimeout(function(){ $("#araGir").focus(); }, 50); };
 function vurgula(metin, q){
     var i = metin.toLocaleLowerCase("tr").indexOf(q); if(i < 0) return esc(metin.slice(0, 140));
@@ -653,6 +679,7 @@ function yedekYazisi(){
     var n = Object.keys(V.gun).length, z = V.yedek ? new Date(V.yedek) : null;
     $("#mYedekAlt").textContent = z ? "Son yedek: " + uzun(z) : "Henüz yedek almadın.";
     $("#bilgi").innerHTML = "Notların <b>sadece bu cihazın tarayıcısında</b> durur, internete gönderilmez. Telefonu değiştirirsen, tarayıcı verisini silersen ya da bu sayfayı başka tarayıcıdan açarsan notlar görünmez. Bu yüzden ara sıra <b>Yedek al</b> yap ve dosyayı Drive, e-posta ya da bilgisayarına kaydet.<br>Kayıtlı gün sayısı: <b>" + n + "</b>" + (depoVar ? "" : " · <span style='color:var(--kirmizi)'>kayıt kapalı!</span>") + "<br>Kısayollar: ← → gün/ay, T bugün, A gün/ay sayfası, Ctrl+F ara.";
+    $("#mHatAlt").textContent = "Şu an: randevudan " + (dakika() > 0 ? dakika() + " dakika önce ve saatinde" : "sadece saatinde");
     $("#mBildirimAlt").textContent = (window.Notification && Notification.permission === "granted") ? "Açık. Bildirim, uygulama açıkken randevu saatinde gelir." : "Bildirim, uygulama açıkken randevu saatinde gelir; kapalıyken gelmez.";
     $("#mBaslikAlt").textContent = "Şu an: " + (V.ayar.harf || "S O A") + " · " + (V.ayar.baslik || "Ajanda ve Notlar") + " · " + kapakYili();
     $("#mKapakAlt").textContent = V.ayar.kapakYok ? "Şu an kapalı: ajanda doğrudan açılır." : "Şu an açık: her açılışta kapağa dokunarak açarsın.";
@@ -697,6 +724,62 @@ function bildirimIste(goster){
     else if(goster) toast(Notification.permission === "granted" ? "Bildirimler zaten açık." : "Bildirim engellenmiş. Tarayıcı ayarlarından izin ver.");
 }
 
+/* ---------- telefon takvimine ekleme (.ics) ---------- */
+var bekleyen = null;
+function icsKacis(s){ return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function utcDamga(){ return new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""); }
+function dakika(){ return V.ayar.hat == null ? 10 : V.ayar.hat; }
+function alarm(L, metin, tetik){ L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsKacis(metin), "TRIGGER:" + tetik, "END:VALARM"); }
+function icsYap(liste, t){
+    var dk = dakika(), d0 = t.replace(/-/g, ""), pd = parse(t);
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ajanda ve Notlar//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    liste.forEach(function(x){
+        L.push("BEGIN:VEVENT", "UID:" + x.id + "@ajanda", "DTSTAMP:" + utcDamga());
+        if(x.s){
+            var p = x.s.split(":"), son = new Date(pd.getFullYear(), pd.getMonth(), pd.getDate(), +p[0] + 1, +p[1]);
+            L.push("DTSTART:" + d0 + "T" + p[0] + p[1] + "00", "DTEND:" + iso(son).replace(/-/g, "") + "T" + p2(son.getHours()) + p2(son.getMinutes()) + "00");
+        } else L.push("DTSTART;VALUE=DATE:" + d0, "DTEND;VALUE=DATE:" + ekle(t, 1).replace(/-/g, ""));
+        L.push("SUMMARY:" + icsKacis(x.t));
+        if(x.s){ if(dk > 0) alarm(L, x.t, "-PT" + dk + "M"); alarm(L, x.t, "PT0M"); } else alarm(L, x.t, "PT9H");
+        L.push("END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.join("\r\n") + "\r\n";
+}
+function takvimeVer(liste, t){
+    if(!liste.length) return;
+    bekleyen = { l: liste, t: t };
+    $("#tkGoogle").style.display = liste.length === 1 ? "" : "none";
+    $("#katTak").classList.add("ac");
+}
+$("#tkIndir").onclick = function(){
+    if(!bekleyen) return;
+    var b = new Blob([icsYap(bekleyen.l, bekleyen.t)], { type: "text/calendar;charset=utf-8" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = "ajanda-" + bekleyen.t + ".ics"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    kapatHepsi(); toast("Dosya indirildi. Dokunup Takvim ile aç; alarmlar hazır gelir.");
+};
+$("#tkGoogle").onclick = function(){
+    if(!bekleyen) return;
+    var x = bekleyen.l[0], t = bekleyen.t, d0 = t.replace(/-/g, ""), dates;
+    if(x.s){ var p = x.s.split(":"), pd = parse(t), son = new Date(pd.getFullYear(), pd.getMonth(), pd.getDate(), +p[0] + 1, +p[1]); dates = d0 + "T" + p[0] + p[1] + "00/" + iso(son).replace(/-/g, "") + "T" + p2(son.getHours()) + p2(son.getMinutes()) + "00"; }
+    else dates = d0 + "/" + ekle(t, 1).replace(/-/g, "");
+    window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(x.t) + "&dates=" + dates, "_blank");
+    kapatHepsi();
+};
+$("#mHat").onclick = function(){
+    var s = prompt("Takvime eklerken, randevudan kaç dakika önce de hatırlatma gelsin? (0 = sadece randevu saatinde)", dakika());
+    if(s === null) return; var n = parseInt(s, 10); V.ayar.hat = (n >= 0 && n <= 1440) ? n : 10; kaydetHemen(); yedekYazisi();
+};
+
+/* ---------- hediye et ---------- */
+$("#mHediye").onclick = function(){
+    var url = location.origin + location.pathname.replace(/index\.html$/, "");
+    var metin = "🎁 Yeni yıl hediyem: Ajanda ve Notlar.\nBağlantıyı Chrome'da aç, ⋮ menüsünden “Ana ekrana ekle”ye bas. Notların sadece senin telefonunda kalır, kimse göremez.\n" + url;
+    if(navigator.share){ navigator.share({ title: "Ajanda ve Notlar", text: metin }).catch(function(){}); return; }
+    try{ navigator.clipboard.writeText(metin).then(function(){ toast("Mesaj kopyalandı, istediğin yere yapıştır."); }); }catch(e){ prompt("Bu mesajı kopyala:", metin); }
+};
+
 /* ---------- toast ve hatırlatma ---------- */
 var tz = 0;
 function toast(m){ var t = $("#toast"); t.textContent = m; t.classList.add("ac"); clearTimeout(tz); tz = setTimeout(function(){ t.classList.remove("ac"); }, 3800); }
@@ -731,6 +814,15 @@ kapakYaz();
 if(V.ayar.kapakYok) kapak.classList.add("yok");
 yenile();
 setTimeout(acilisOzet, V.ayar.kapakYok ? 700 : 4000); yedekHatirlat();
+if(false){
+    setTimeout(function(){ $("#katHos").classList.add("ac"); setTimeout(function(){ $("#hosHarf").focus(); }, 100); }, 500);
+}
+function hosBitir(){
+    var h = $("#hosHarf").value.trim().toLocaleUpperCase("tr");
+    V.ayar.harf = h || "S O A"; V.ayar.kurulum = 1; kaydetHemen(); kapakYaz(); $("#katHos").classList.remove("ac");
+}
+$("#hosBasla").onclick = hosBitir;
+$("#hosHarf").addEventListener("keydown", function(e){ if(e.key === "Enter") hosBitir(); });
 setInterval(hatirlatKontrol, 20000); hatirlatKontrol();
 var sonGun = bugun();
 setInterval(function(){ var b = bugun(); if(b !== sonGun){ sonGun = b; basliklar(); kapakYaz(); } }, 60000);
