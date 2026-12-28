@@ -171,6 +171,11 @@ li.o .z.t{opacity:.8;filter:none;}
 .hc .n{font-size:15px;font-weight:bold;line-height:1;}
 .hc.tatil .n{color:var(--kirmizi);}
 .hc .e{font-size:10.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--vurgu);}
+.hc .nk{display:flex;gap:3px;margin-top:3px;flex-wrap:wrap;min-height:8px;}
+.hc .nk i{width:8px;height:8px;border-radius:50%;display:block;background:#d8433a;box-shadow:0 0 0 1px rgba(0,0,0,.25);}
+.hc .nk i.g{background:var(--vurgu);}
+.hc .nk i.y{background:#6fa8dc;width:6px;height:6px;margin-top:1px;}
+.hc.dolu{background:rgba(216,67,58,.10);}
 .hc .ro{position:absolute;right:3px;top:2px;font-size:12px;}
 .hc .alt-c{margin-top:auto;font-size:10.5px;color:var(--soluk);display:flex;gap:5px;}
 .ozet{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;}
@@ -592,6 +597,12 @@ function aySol(y, m){
                 if(bit) alt += "☐" + bit + " ";
                 if(g.g && g.g.length && !bit) alt += "✓ ";
                 if(g.y && g.y.trim()) alt += "✎";
+                var nk = "", i2;
+                for(i2 = 0; i2 < Math.min(ol.length, 3); i2++) nk += '<i title="' + esc(ol[i2].t) + '"></i>';
+                if(bit) nk += '<i class="g"></i>';
+                if(g.y && g.y.trim()) nk += '<i class="y"></i>';
+                if(nk) h += '<span class="nk">' + nk + '</span>';
+                if(ol.length) b.classList.add("dolu");
                 if(alt) h += '<span class="alt-c">' + alt + '</span>';
             }
             b.innerHTML = h;
