@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ajanda ve Notlar</title>
@@ -257,10 +258,10 @@ li.o .z.t{opacity:.8;filter:none;}
   <button class="mb" id="mYedek">💾 Yedek al<small id="mYedekAlt"></small></button>
   <button class="mb" id="mYukle">📂 Yedekten geri yükle<small>Daha önce aldığın .json dosyasını seç.</small></button>
   <button class="mb" id="mHat">⏰ Takvim hatırlatması<small id="mHatAlt"></small></button>
-  <button class="mb" id="mHediye">🎁 Ajandayı birine hediye et<small>Bağlantıyı WhatsApp'ta ya da başka yerde paylaş. Herkesin ajandası kendi telefonunda, ayrı ayrı olur.</small></button>
   <button class="mb" id="mBildirim">🔔 Bildirimleri aç<small id="mBildirimAlt"></small></button>
   <button class="mb" id="mBaslik">✏️ Kapağı düzenle (harfler, başlık, yıl)<small id="mBaslikAlt"></small></button>
   <button class="mb" id="mKapak">📕 Açılışta kapağı göster<small id="mKapakAlt"></small></button>
+  <button class="mb" id="mDil"></button>
   <div class="bilgi" id="bilgi"></div>
   <input type="file" id="dosya" accept=".json,application/json" hidden>
 </div></div>
@@ -284,12 +285,10 @@ li.o .z.t{opacity:.8;filter:none;}
 (function(){
 "use strict";
 /* ---------- yardımcılar ---------- */
-var GUN = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
-var GKISA = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
-var AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-var AYK = ["OCA","ŞUB","MAR","NİS","MAY","HAZ","TEM","AĞU","EYL","EKİ","KAS","ARA"];
+var GUN, GKISA, AY, AYK, DIL = "tr";
 var SEKRENK = ["#3aa655","#1ea6a0","#1f93d0","#2f6fd6","#4a56d0","#6a4cc2","#8f3fb5","#b13a9f","#d6403e","#e0612a","#e58a26","#d4a424"];
-var TATIL = {"01-01":"Yılbaşı","04-23":"Ulusal Egemenlik ve Çocuk Bayramı","05-01":"Emek ve Dayanışma Günü","05-19":"Atatürk'ü Anma, Gençlik ve Spor Bayramı","07-15":"Demokrasi ve Milli Birlik Günü","08-30":"Zafer Bayramı","10-29":"Cumhuriyet Bayramı"};
+var TATIL = {"01-01":0,"04-23":1,"05-01":2,"05-19":3,"07-15":4,"08-30":5,"10-29":6};
+function tatil(t){ var i = TATIL[t.slice(5)]; return i == null ? "" : S("h" + i); }
 var RUHLAR = ["😊","😌","😐","😔","😠"];
 function $(s, e){ return (e || document).querySelector(s); }
 function el(t, c, h){ var e = document.createElement(t); if(c) e.className = c; if(h != null) e.innerHTML = h; return e; }
@@ -302,8 +301,143 @@ function bugun(){ return iso(new Date()); }
 function gunAdi(d){ return GUN[(d.getDay() + 6) % 7]; }
 function haftaNo(d){ var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); var y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
 function yeniId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-function uzun(d){ return d.getDate() + " " + AY[d.getMonth()] + " " + d.getFullYear() + ", " + gunAdi(d); }
-function uzunKisa(t){ var d = parse(t); return d.getDate() + " " + AY[d.getMonth()]; }
+function uzun(d){ var g = gunAdi(d), a = AY[d.getMonth()], n = d.getDate(), y = d.getFullYear();
+    if(DIL === "en") return g + ", " + a + " " + n + ", " + y;
+    if(DIL === "de") return g + ", " + n + ". " + a + " " + y;
+    return n + " " + a + " " + y + ", " + g; }
+function uzunKisa(t){ var d = parse(t), a = AY[d.getMonth()], n = d.getDate(); return DIL === "en" ? a + " " + n : DIL === "de" ? n + ". " + a : n + " " + a; }
+
+
+/* ---------- diller (TR / EN / DE) ---------- */
+var DIZ = {
+tr:{ ad:"Türkçe",
+ gun:"Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar", gkisa:"Pzt|Sal|Çar|Per|Cum|Cmt|Paz",
+ ay:"Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık", ayk:"OCA|ŞUB|MAR|NİS|MAY|HAZ|TEM|AĞU|EYL|EKİ|KAS|ARA",
+ h0:"Yılbaşı", h1:"Ulusal Egemenlik ve Çocuk Bayramı", h2:"Emek ve Dayanışma Günü", h3:"Atatürk'ü Anma, Gençlik ve Spor Bayramı", h4:"Demokrasi ve Milli Birlik Günü", h5:"Zafer Bayramı", h6:"Cumhuriyet Bayramı",
+ baslik:"Ajanda ve Notlar", prev:"Önceki", next:"Sonraki", bugun:"Bugün", bugunGit:"Bugüne git", ayPg:"Ay sayfası", gunPg:"Gün sayfası", ara:"Ara", menu:"Menü", ac:"Açmak için dokun",
+ araPh:"Görev, randevu veya günlükte ara…",
+ mKur:"Masaüstüne kur", mKurS:"Kendi penceresinde, tarayıcı çubuğu olmadan açılır; simgesi masaüstüne ve görev çubuğuna eklenir.",
+ mYedek:"Yedek al", mYukle:"Yedekten geri yükle", mYukleS:"Daha önce aldığın .json dosyasını seç.",
+ mHat:"Takvim hatırlatması",
+ mBildirim:"Bildirimleri aç", mBaslik:"Kapağı düzenle (harfler, başlık, yıl)", mKapak:"Açılışta kapağı göster", mDil:"Dil / Language / Sprache",
+ tkBaslik:"Telefon takvimine ekle", tkIndir:"Takvim dosyası indir (alarmlı)", tkIndirS:"İndirince bildirimden ya da İndirilenler'den dosyaya dokun, <b>Takvim</b>'i seç. Alarmı telefon çalar; ajanda kapalı ya da internetsiz olsa da çalışır.",
+ tkGoogle:"Google Takvim'de aç", tkGoogleS:"Etkinlik hazır gelir. Hatırlatma, Google Takvim'deki varsayılan ayarına göre olur.",
+ tkBitti:"Dosya indirildi. Dokunup Takvim ile aç; alarmlar hazır gelir.",
+ hatSor:"Takvime eklerken, randevudan kaç dakika önce de hatırlatma gelsin? (0 = sadece randevu saatinde)",
+ pHarf:"Kapaktaki harfler:", pBaslik:"Başlık:", pYil:"Kapaktaki yıl (örn. 2028). Boş bırakırsan yıl kendiliğinden seçilir:",
+ sonYedek:"Son yedek: {0}", yedekYok:"Henüz yedek almadın.",
+ bilgi:"Notların <b>sadece bu cihazın tarayıcısında</b> durur, internete gönderilmez. Telefonu değiştirirsen, tarayıcı verisini silersen ya da bu sayfayı başka tarayıcıdan açarsan notlar görünmez. Bu yüzden ara sıra <b>Yedek al</b> yap ve dosyayı Drive, e-posta ya da bilgisayarına kaydet.<br>Kayıtlı gün sayısı: <b>{0}</b>{1}<br>Kısayollar: ← → gün/ay, T bugün, A gün/ay sayfası, Ctrl+F ara.",
+ kayitKapali:"kayıt kapalı!",
+ hatAlt:"Şu an: randevudan {0} dakika önce ve saatinde", hatAlt0:"Şu an: sadece saatinde",
+ bildAcik:"Açık. Bildirim, uygulama açıkken randevu saatinde gelir.", bildKapali:"Bildirim, uygulama açıkken randevu saatinde gelir; kapalıyken gelmez.",
+ simdi:"Şu an: {0} · {1} · {2}", kapakKapali:"Şu an kapalı: ajanda doğrudan açılır.", kapakAcik:"Şu an açık: her açılışta kapağa dokunarak açarsın.",
+ yedekIndi:"Yedek dosyası indirildi.", yedekSor:"Bu yedekte {0} gün var. Şu anki notların silinip yedektekiler yüklensin mi?", yedekYuklendi:"Yedek yüklendi.", yedekDegil:"Bu dosya bir ajanda yedeği değil.",
+ bildYok:"Bu tarayıcı bildirim desteklemiyor.", bildZaten:"Bildirimler zaten açık.", bildEngel:"Bildirim engellenmiş. Tarayıcı ayarlarından izin ver.",
+ kuruldu:"Ajandam kuruldu.", kopyalandi:"Mesaj kopyalandı, istediğin yere yapıştır.", kopyalaSor:"Bu mesajı kopyala:",
+ kayitHata:"Dikkat: bu tarayıcı kayıt yapamıyor. Yedek al.",
+ gorev:"Yapılacaklar", yeniGorev:"Yeni görev…", ekle:"Ekle", randevular:"Randevular", yeniRandevu:"Randevu…", gorevYok:"Henüz görev yok.", randevuYok:"Randevu yok.", sil:"Sil",
+ tasiYarin:"↪ Bitmeyen {0} görevi yarına taşı", tasiSonra:"↪ Bitmeyen {0} görevi sonraki güne taşı", tasindi:"Görevler {0} gününe taşındı.",
+ takvimeEkle:"Telefon takvimine ekle", uygAcikHat:"Uygulama açıkken hatırlat", hepsiTakvim:"📅 Bu günün tüm randevularını takvime ekle",
+ hafta:"{0}. hafta", bugunNokta:" · bugün",
+ gunluk:"Günlük", gunlukPh:"Bugün neler oldu, neler hissettin…", otoKayit:"Kendiliğinden kaydedilir", kelime:"{0} kelime", buGun:"{0} yılında bugün",
+ ayPlani:"{0} planı", nRandevu:"randevu", nGorev:"bekleyen görev", nGunluk:"günlük yazısı", dahaGorev:"… +{0} görev",
+ ayBos:"Bu ay için henüz randevu ya da görev yok. Bir güne tıklayıp ekleyebilirsin.", ayNotu:"Ay notu", ayNotuPh:"Bu ayın hedefleri, notları…", oncekiYil:"Önceki yıl", sonrakiYil:"Sonraki yıl",
+ sekTakvim:"📅 Takvim", sekAyPlan:"🗒 Ay planı", sekPlan:"📋 Plan", sekGunluk:"✍️ Günlük",
+ sGorev:"Görev", sRandevu:"Randevu", sGunluk:"Günlük", sYok:"Bir şey bulunamadı.",
+ bugunOz:"Bugün: {0}", nR:"{0} randevu", nG:"{0} görev", yedekHat:"Bir aydır yedek almadın. Menüden “Yedek al” yapabilirsin.",
+ dilAdi:"Dil: {0}"
+},
+en:{ ad:"English",
+ gun:"Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday", gkisa:"Mon|Tue|Wed|Thu|Fri|Sat|Sun",
+ ay:"January|February|March|April|May|June|July|August|September|October|November|December", ayk:"JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC",
+ h0:"New Year's Day", h1:"National Sovereignty and Children's Day", h2:"Labour Day", h3:"Commemoration of Atatürk, Youth and Sports Day", h4:"Democracy and National Unity Day", h5:"Victory Day", h6:"Republic Day",
+ baslik:"Planner & Notes", prev:"Previous", next:"Next", bugun:"Today", bugunGit:"Go to today", ayPg:"Month view", gunPg:"Day view", ara:"Search", menu:"Menu", ac:"Tap to open",
+ araPh:"Search tasks, appointments or journal…",
+ mKur:"Install on desktop", mKurS:"Opens in its own window without the browser bar; an icon is added to your desktop and taskbar.",
+ mYedek:"Make a backup", mYukle:"Restore from backup", mYukleS:"Choose the .json file you saved earlier.",
+ mHat:"Calendar reminder",
+ mBildirim:"Turn on notifications", mBaslik:"Edit cover (letters, title, year)", mKapak:"Show cover on start", mDil:"Dil / Language / Sprache",
+ tkBaslik:"Add to phone calendar", tkIndir:"Download calendar file (with alarm)", tkIndirS:"After downloading, tap the file in the notification or in Downloads and choose <b>Calendar</b>. The phone rings the alarm even when the planner is closed or offline.",
+ tkGoogle:"Open in Google Calendar", tkGoogleS:"The event comes pre-filled. The reminder follows your Google Calendar defaults.",
+ tkBitti:"File downloaded. Tap it and open with Calendar; alarms are included.",
+ hatSor:"When adding to the calendar, how many minutes before the appointment should a reminder ring? (0 = only at the appointment time)",
+ pHarf:"Letters on the cover:", pBaslik:"Title:", pYil:"Year on the cover (e.g. 2028). Leave empty to choose automatically:",
+ sonYedek:"Last backup: {0}", yedekYok:"You haven't made a backup yet.",
+ bilgi:"Your notes stay <b>only in this device's browser</b> and are never sent to the internet. If you change phones, clear browser data or open this page in another browser, the notes will not appear. So make a <b>backup</b> now and then and save the file to Drive, e-mail or your computer.<br>Saved days: <b>{0}</b>{1}<br>Shortcuts: ← → day/month, T today, A day/month view, Ctrl+F search.",
+ kayitKapali:"saving is off!",
+ hatAlt:"Now: {0} min before the appointment and at its time", hatAlt0:"Now: only at the appointment time",
+ bildAcik:"On. The notification comes at the appointment time while the app is open.", bildKapali:"Notifications come at the appointment time while the app is open; not when it is closed.",
+ simdi:"Now: {0} · {1} · {2}", kapakKapali:"Currently off: the planner opens directly.", kapakAcik:"Currently on: tap the cover to open it each time.",
+ yedekIndi:"Backup file downloaded.", yedekSor:"This backup has {0} days. Delete your current notes and load the backup?", yedekYuklendi:"Backup loaded.", yedekDegil:"This file is not a planner backup.",
+ bildYok:"This browser does not support notifications.", bildZaten:"Notifications are already on.", bildEngel:"Notifications are blocked. Allow them in browser settings.",
+ kuruldu:"Planner installed.", kopyalandi:"Message copied, paste it wherever you like.", kopyalaSor:"Copy this message:",
+ kayitHata:"Warning: this browser cannot save. Make a backup.",
+ gorev:"To do", yeniGorev:"New task…", ekle:"Add", randevular:"Appointments", yeniRandevu:"Appointment…", gorevYok:"No tasks yet.", randevuYok:"No appointments.", sil:"Delete",
+ tasiYarin:"↪ Move {0} unfinished task(s) to tomorrow", tasiSonra:"↪ Move {0} unfinished task(s) to the next day", tasindi:"Tasks moved to {0}.",
+ takvimeEkle:"Add to phone calendar", uygAcikHat:"Remind while the app is open", hepsiTakvim:"📅 Add all appointments of this day to the calendar",
+ hafta:"Week {0}", bugunNokta:" · today",
+ gunluk:"Journal", gunlukPh:"What happened today, how did you feel…", otoKayit:"Saved automatically", kelime:"{0} words", buGun:"On this day in {0}",
+ ayPlani:"{0} plan", nRandevu:"appointments", nGorev:"open tasks", nGunluk:"journal entries", dahaGorev:"… +{0} tasks",
+ ayBos:"No appointments or tasks this month yet. Tap a day to add some.", ayNotu:"Month note", ayNotuPh:"Goals and notes for this month…", oncekiYil:"Previous year", sonrakiYil:"Next year",
+ sekTakvim:"📅 Calendar", sekAyPlan:"🗒 Month plan", sekPlan:"📋 Plan", sekGunluk:"✍️ Journal",
+ sGorev:"Task", sRandevu:"Appointment", sGunluk:"Journal", sYok:"Nothing found.",
+ bugunOz:"Today: {0}", nR:"{0} appointment(s)", nG:"{0} task(s)", yedekHat:"You haven't made a backup for a month. Use “Make a backup” in the menu.",
+ dilAdi:"Language: {0}"
+},
+de:{ ad:"Deutsch",
+ gun:"Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag", gkisa:"Mo|Di|Mi|Do|Fr|Sa|So",
+ ay:"Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember", ayk:"JAN|FEB|MÄR|APR|MAI|JUN|JUL|AUG|SEP|OKT|NOV|DEZ",
+ h0:"Neujahr", h1:"Tag der nationalen Souveränität und des Kindes", h2:"Tag der Arbeit", h3:"Atatürk-Gedenk-, Jugend- und Sporttag", h4:"Tag der Demokratie und nationalen Einheit", h5:"Tag des Sieges", h6:"Tag der Republik",
+ baslik:"Kalender & Notizen", prev:"Zurück", next:"Weiter", bugun:"Heute", bugunGit:"Zu heute", ayPg:"Monatsansicht", gunPg:"Tagesansicht", ara:"Suchen", menu:"Menü", ac:"Zum Öffnen tippen",
+ araPh:"In Aufgaben, Terminen oder Tagebuch suchen…",
+ mKur:"Auf dem Desktop installieren", mKurS:"Öffnet sich in einem eigenen Fenster ohne Browserleiste; ein Symbol erscheint auf Desktop und Taskleiste.",
+ mYedek:"Backup erstellen", mYukle:"Aus Backup wiederherstellen", mYukleS:"Wähle die zuvor gespeicherte .json-Datei.",
+ mHat:"Kalender-Erinnerung",
+ mBildirim:"Benachrichtigungen aktivieren", mBaslik:"Umschlag bearbeiten (Buchstaben, Titel, Jahr)", mKapak:"Umschlag beim Start zeigen", mDil:"Dil / Language / Sprache",
+ tkBaslik:"Zum Handy-Kalender hinzufügen", tkIndir:"Kalenderdatei laden (mit Alarm)", tkIndirS:"Nach dem Download tippe auf die Datei (Benachrichtigung oder Downloads) und wähle <b>Kalender</b>. Das Handy löst den Alarm aus, auch wenn der Kalender geschlossen oder offline ist.",
+ tkGoogle:"In Google Kalender öffnen", tkGoogleS:"Der Termin ist vorausgefüllt. Die Erinnerung richtet sich nach deinen Google-Kalender-Standards.",
+ tkBitti:"Datei geladen. Antippen und mit Kalender öffnen; Alarme sind enthalten.",
+ hatSor:"Wie viele Minuten vor dem Termin soll beim Hinzufügen zum Kalender erinnert werden? (0 = nur zur Terminzeit)",
+ pHarf:"Buchstaben auf dem Umschlag:", pBaslik:"Titel:", pYil:"Jahr auf dem Umschlag (z. B. 2028). Leer lassen für automatische Wahl:",
+ sonYedek:"Letztes Backup: {0}", yedekYok:"Noch kein Backup erstellt.",
+ bilgi:"Deine Notizen bleiben <b>nur im Browser dieses Geräts</b> und werden nicht ins Internet gesendet. Wechselst du das Handy, löschst Browserdaten oder öffnest die Seite in einem anderen Browser, sind die Notizen nicht sichtbar. Mach deshalb ab und zu ein <b>Backup</b> und speichere die Datei in Drive, per E-Mail oder auf dem Computer.<br>Gespeicherte Tage: <b>{0}</b>{1}<br>Tastenkürzel: ← → Tag/Monat, T heute, A Tages-/Monatsansicht, Strg+F Suche.",
+ kayitKapali:"Speichern aus!",
+ hatAlt:"Aktuell: {0} Min. vorher und zur Terminzeit", hatAlt0:"Aktuell: nur zur Terminzeit",
+ bildAcik:"An. Die Benachrichtigung kommt zur Terminzeit, solange die App geöffnet ist.", bildKapali:"Benachrichtigungen kommen zur Terminzeit bei geöffneter App; nicht bei geschlossener.",
+ simdi:"Aktuell: {0} · {1} · {2}", kapakKapali:"Aktuell aus: der Kalender öffnet sich direkt.", kapakAcik:"Aktuell an: du tippst jedes Mal auf den Umschlag, um zu öffnen.",
+ yedekIndi:"Backup-Datei geladen.", yedekSor:"Dieses Backup enthält {0} Tage. Aktuelle Notizen löschen und Backup laden?", yedekYuklendi:"Backup geladen.", yedekDegil:"Diese Datei ist kein Kalender-Backup.",
+ bildYok:"Dieser Browser unterstützt keine Benachrichtigungen.", bildZaten:"Benachrichtigungen sind bereits aktiv.", bildEngel:"Benachrichtigungen sind blockiert. Erlaube sie in den Browsereinstellungen.",
+ kuruldu:"Kalender installiert.", kopyalandi:"Nachricht kopiert, füge sie ein, wo du willst.", kopyalaSor:"Diese Nachricht kopieren:",
+ kayitHata:"Achtung: Dieser Browser kann nicht speichern. Mach ein Backup.",
+ gorev:"Aufgaben", yeniGorev:"Neue Aufgabe…", ekle:"Hinzufügen", randevular:"Termine", yeniRandevu:"Termin…", gorevYok:"Noch keine Aufgaben.", randevuYok:"Keine Termine.", sil:"Löschen",
+ tasiYarin:"↪ {0} unerledigte Aufgabe(n) auf morgen verschieben", tasiSonra:"↪ {0} unerledigte Aufgabe(n) auf den nächsten Tag verschieben", tasindi:"Aufgaben auf {0} verschoben.",
+ takvimeEkle:"Zum Handy-Kalender hinzufügen", uygAcikHat:"Erinnern, solange die App offen ist", hepsiTakvim:"📅 Alle Termine dieses Tages zum Kalender hinzufügen",
+ hafta:"KW {0}", bugunNokta:" · heute",
+ gunluk:"Tagebuch", gunlukPh:"Was ist heute passiert, wie hast du dich gefühlt…", otoKayit:"Wird automatisch gespeichert", kelime:"{0} Wörter", buGun:"Heute im Jahr {0}",
+ ayPlani:"Plan {0}", nRandevu:"Termine", nGorev:"offene Aufgaben", nGunluk:"Tagebucheinträge", dahaGorev:"… +{0} Aufgaben",
+ ayBos:"In diesem Monat gibt es noch keine Termine oder Aufgaben. Tippe auf einen Tag, um etwas hinzuzufügen.", ayNotu:"Monatsnotiz", ayNotuPh:"Ziele und Notizen für diesen Monat…", oncekiYil:"Vorheriges Jahr", sonrakiYil:"Nächstes Jahr",
+ sekTakvim:"📅 Kalender", sekAyPlan:"🗒 Monatsplan", sekPlan:"📋 Plan", sekGunluk:"✍️ Tagebuch",
+ sGorev:"Aufgabe", sRandevu:"Termin", sGunluk:"Tagebuch", sYok:"Nichts gefunden.",
+ bugunOz:"Heute: {0}", nR:"{0} Termin(e)", nG:"{0} Aufgabe(n)", yedekHat:"Seit einem Monat kein Backup. Nutze „Backup erstellen“ im Menü.",
+ dilAdi:"Sprache: {0}"
+}};
+function S(k){ var a = arguments, s = DIZ[DIL][k]; if(s == null) s = DIZ.tr[k]; return String(s).replace(/\{(\d)\}/g, function(m, i){ return a[+i + 1]; }); }
+function dilTahmin(){ var l = String((navigator.languages && navigator.languages[0]) || navigator.language || "tr").toLowerCase(); return l.indexOf("tr") === 0 ? "tr" : l.indexOf("de") === 0 ? "de" : l.indexOf("en") === 0 ? "en" : "tr"; }
+function mb(id, em, ad, kucuk){ $("#" + id).innerHTML = em + " " + S(ad) + (kucuk ? (kucuk.charAt(0) === "#" ? '<small id="' + kucuk.slice(1) + '"></small>' : "<small>" + S(kucuk) + "</small>") : ""); }
+function dilUygula(){
+    DIL = (V && V.ayar && V.ayar.dil) || dilTahmin();
+    GUN = S("gun").split("|"); GKISA = S("gkisa").split("|"); AY = S("ay").split("|"); AYK = S("ayk").split("|");
+    document.documentElement.lang = DIL;
+    $("#bGeri").title = S("prev"); $("#bIleri").title = S("next"); $("#bBugun").title = S("bugunGit"); $("#bAra").title = S("ara"); $("#bMenu").title = S("menu");
+    kapak.title = S("ac"); $(".ipucu", kapak).textContent = S("ac");
+    $("#katAra h2").textContent = S("ara"); $("#araGir").placeholder = S("araPh"); $("#katMenu h2").textContent = S("menu");
+    mb("mKur", "🖥", "mKur", "mKurS"); mb("mYedek", "💾", "mYedek", "#mYedekAlt"); mb("mYukle", "📂", "mYukle", "mYukleS");
+    mb("mHat", "⏰", "mHat", "#mHatAlt"); mb("mBildirim", "🔔", "mBildirim", "#mBildirimAlt");
+    mb("mBaslik", "✏️", "mBaslik", "#mBaslikAlt"); mb("mKapak", "📕", "mKapak", "#mKapakAlt");
+    $("#mDil").innerHTML = "🌐 " + S("mDil") + "<small>" + ["tr", "en", "de"].map(function(k){ return k === DIL ? "<b>" + DIZ[k].ad + "</b>" : DIZ[k].ad; }).join(" · ") + "</small>";
+    $("#katTak h2").textContent = S("tkBaslik"); mb("tkIndir", "📥", "tkIndir", "tkIndirS"); mb("tkGoogle", "🗓", "tkGoogle", "tkGoogleS");
+    Array.prototype.forEach.call($("#sekmeS").children, function(b, i){ b.textContent = AYK[i]; b.title = AY[i]; });
+}
 
 /* ---------- kayıt ---------- */
 var DEPO = "ajanda1", V, depoVar = true;
@@ -317,7 +451,7 @@ function kaydet(){ clearTimeout(kaydetZ); kaydetZ = setTimeout(kaydetHemen, 250)
 function kaydetHemen(){
     Object.keys(V.gun).forEach(function(t){ if(bos(V.gun[t])) delete V.gun[t]; });
     Object.keys(V.ay || {}).forEach(function(k){ if(!V.ay[k] || !V.ay[k].trim()) delete V.ay[k]; });
-    try{ localStorage.setItem(DEPO, JSON.stringify(V)); depoVar = true; }catch(e){ depoVar = false; toast("Dikkat: bu tarayıcı kayıt yapamıyor. Yedek al."); }
+    try{ localStorage.setItem(DEPO, JSON.stringify(V)); depoVar = true; }catch(e){ depoVar = false; toast(S("kayitHata")); }
 }
 window.addEventListener("pagehide", kaydetHemen);
 document.addEventListener("visibilitychange", function(){ if(document.hidden) kaydetHemen(); });
@@ -335,24 +469,24 @@ function darMi(){ return window.innerWidth < 900; }
 function degisti(){ kaydet(); }
 
 function solSayfa(t){
-    var d = parse(t), sf = el("div", "sf sol"), tk = TATIL[t.slice(5)];
+    var d = parse(t), sf = el("div", "sf sol"), tk = tatil(t);
     sf.innerHTML =
-      '<div class="baslik"><div class="no">' + d.getDate() + '</div><div class="ad"><b>' + gunAdi(d) + '</b><span>' + AY[d.getMonth()] + ' ' + d.getFullYear() + '</span><small>' + haftaNo(d) + '. hafta' + (t === bugun() ? ' · bugün' : '') + '</small></div>' + (tk ? '<div class="bay">' + esc(tk) + '</div>' : '') + '</div>' +
-      '<h3>Yapılacaklar</h3><ul class="gl"></ul>' +
-      '<form class="yeni fg"><input type="text" placeholder="Yeni görev…" maxlength="300" enterkeyhint="done"><button type="submit" aria-label="Ekle">+</button></form>' +
+      '<div class="baslik"><div class="no">' + d.getDate() + '</div><div class="ad"><b>' + gunAdi(d) + '</b><span>' + AY[d.getMonth()] + ' ' + d.getFullYear() + '</span><small>' + S('hafta', haftaNo(d)) + (t === bugun() ? S('bugunNokta') : '') + '</small></div>' + (tk ? '<div class="bay">' + esc(tk) + '</div>' : '') + '</div>' +
+      '<h3>' + S('gorev') + '</h3><ul class="gl"></ul>' +
+      '<form class="yeni fg"><input type="text" placeholder="' + S("yeniGorev") + '" maxlength="300" enterkeyhint="done"><button type="submit" aria-label="' + S("ekle") + '">+</button></form>' +
       '<div class="tw"></div>' +
-      '<h3>Randevular</h3><ul class="ol"></ul><div class="ow"></div>' +
-      '<form class="yeni fo"><input type="time"><input type="text" placeholder="Randevu…" maxlength="200" enterkeyhint="done"><button type="submit" aria-label="Ekle">+</button></form>';
+      '<h3>' + S('randevular') + '</h3><ul class="ol"></ul><div class="ow"></div>' +
+      '<form class="yeni fo"><input type="time"><input type="text" placeholder="' + S("yeniRandevu") + '" maxlength="200" enterkeyhint="done"><button type="submit" aria-label="' + S("ekle") + '">+</button></form>';
     var gl = $(".gl", sf), ol = $(".ol", sf), tw = $(".tw", sf), ow = $(".ow", sf);
 
     function gorevYaz(){
         var g = G(t); gl.innerHTML = "";
-        if(!g.g.length) gl.appendChild(el("li", "bos", "Henüz görev yok."));
+        if(!g.g.length) gl.appendChild(el("li", "bos", S("gorevYok")));
         g.g.forEach(function(x){
             var li = el("li", "g" + (x.ok ? " ok" : ""));
             var cb = el("input"); cb.type = "checkbox"; cb.checked = !!x.ok;
             var m = el("span", "m"); m.textContent = x.t; m.contentEditable = "true"; m.spellcheck = false;
-            var sil = el("button", "x", "×"); sil.type = "button"; sil.title = "Sil";
+            var sil = el("button", "x", "×"); sil.type = "button"; sil.title = S("sil");
             cb.onchange = function(){ x.ok = cb.checked; li.classList.toggle("ok", x.ok); degisti(); tasiYaz(); };
             m.onblur = function(){ var s = m.textContent.trim(); if(!s){ g.g.splice(g.g.indexOf(x), 1); gorevYaz(); } else x.t = s; degisti(); };
             m.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); m.blur(); } };
@@ -364,26 +498,26 @@ function solSayfa(t){
         tw.innerHTML = "";
         var g = V.gun[t], bit = g ? g.g.filter(function(x){ return !x.ok; }).length : 0;
         if(bit && t <= bugun()){
-            var b = el("button", "tasi", "↪ Bitmeyen " + bit + " görevi " + (t === bugun() ? "yarına" : "sonraki güne") + " taşı"); b.type = "button";
+            var b = el("button", "tasi", S(t === bugun() ? "tasiYarin" : "tasiSonra", bit)); b.type = "button";
             b.onclick = function(){
                 var h = G(ekle(t, 1)), g2 = G(t);
                 g2.g.filter(function(x){ return !x.ok; }).forEach(function(x){ h.g.push({ id: yeniId(), t: x.t, ok: false }); });
                 g2.g = g2.g.filter(function(x){ return x.ok; });
-                gorevYaz(); tasiYaz(); degisti(); toast("Görevler " + uzunKisa(ekle(t, 1)) + " gününe taşındı.");
+                gorevYaz(); tasiYaz(); degisti(); toast(S("tasindi", uzunKisa(ekle(t, 1))));
             };
             tw.appendChild(b);
         }
     }
     function olayYaz(){
         var g = G(t); ol.innerHTML = "";
-        if(!g.o.length) ol.appendChild(el("li", "bos", "Randevu yok."));
+        if(!g.o.length) ol.appendChild(el("li", "bos", S("randevuYok")));
         g.o.slice().sort(function(a, b){ return (a.s || "99:99").localeCompare(b.s || "99:99"); }).forEach(function(x){
             var li = el("li", "o");
             var s = el("span", "s"); s.textContent = x.s || "—";
             var m = el("span", "m"); m.textContent = x.t; m.contentEditable = "true"; m.spellcheck = false;
-            var tkb = el("button", "z t", "📅"); tkb.type = "button"; tkb.title = "Telefon takvimine ekle"; tkb.onclick = function(){ takvimeVer([x], t); };
-            var z = el("button", "z" + (x.h ? " on" : ""), "🔔"); z.type = "button"; z.title = "Uygulama açıkken hatırlat";
-            var sil = el("button", "x", "×"); sil.type = "button"; sil.title = "Sil";
+            var tkb = el("button", "z t", "📅"); tkb.type = "button"; tkb.title = S("takvimeEkle"); tkb.onclick = function(){ takvimeVer([x], t); };
+            var z = el("button", "z" + (x.h ? " on" : ""), "🔔"); z.type = "button"; z.title = S("uygAcikHat");
+            var sil = el("button", "x", "×"); sil.type = "button"; sil.title = S("sil");
             z.onclick = function(){ x.h = !x.h; z.classList.toggle("on", !!x.h); if(x.h) bildirimIste(); degisti(); };
             m.onblur = function(){ var v = m.textContent.trim(); if(!v){ g.o.splice(g.o.indexOf(x), 1); olayYaz(); } else x.t = v; degisti(); };
             m.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); m.blur(); } };
@@ -391,7 +525,7 @@ function solSayfa(t){
             li.appendChild(s); li.appendChild(m); li.appendChild(tkb); li.appendChild(z); li.appendChild(sil); ol.appendChild(li);
         });
         ow.innerHTML = "";
-        if(g.o.length > 1){ var hb = el("button", "tk", "📅 Bu günün tüm randevularını takvime ekle"); hb.type = "button"; hb.onclick = function(){ takvimeVer(g.o.slice(), t); }; ow.appendChild(hb); }
+        if(g.o.length > 1){ var hb = el("button", "tk", S("hepsiTakvim")); hb.type = "button"; hb.onclick = function(){ takvimeVer(g.o.slice(), t); }; ow.appendChild(hb); }
     }
     gorevYaz(); tasiYaz(); olayYaz();
     var fg = $(".fg", sf), fo = $(".fo", sf);
@@ -409,7 +543,7 @@ function solSayfa(t){
 
 function sagSayfa(t){
     var sf = el("div", "sf sag"), g = V.gun[t] || {};
-    sf.innerHTML = '<h3 style="margin-top:0">Günlük</h3><div class="ruh"></div><textarea class="gunluk" placeholder="Bugün neler oldu, neler hissettin…" spellcheck="true"></textarea><div class="alt"><span class="say"></span><span>Kendiliğinden kaydedilir</span></div><div class="gz"></div>';
+    sf.innerHTML = '<h3 style="margin-top:0">' + S("gunluk") + '</h3><div class="ruh"></div><textarea class="gunluk" placeholder="' + S("gunlukPh") + '" spellcheck="true"></textarea><div class="alt"><span class="say"></span><span>' + S("otoKayit") + '</span></div><div class="gz"></div>';
     var ruh = $(".ruh", sf), ta = $(".gunluk", sf), say = $(".say", sf);
     RUHLAR.forEach(function(r){
         var b = el("button", g.r === r ? "on" : "", r); b.type = "button";
@@ -417,7 +551,7 @@ function sagSayfa(t){
         ruh.appendChild(b);
     });
     ta.value = g.y || "";
-    function sayi(){ var n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; say.textContent = n + " kelime"; }
+    function sayi(){ var n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; say.textContent = S("kelime", n); }
     function boyut(){ ta.style.height = "auto"; ta.style.height = Math.max(340, ta.scrollHeight + 4) + "px"; }
     ta.oninput = function(){ G(t).y = ta.value; sayi(); boyut(); degisti(); };
     sayi(); setTimeout(boyut, 0);
@@ -427,7 +561,7 @@ function sagSayfa(t){
         if(x && x.y && x.y.trim()) bul.push([y, x.y.trim()]);
     }
     bul.slice(0, 3).forEach(function(b){
-        var c = el("div", "gecen"); c.innerHTML = "<b>" + b[0] + " yılında bugün</b>" + esc(b[1].length > 220 ? b[1].slice(0, 220) + "…" : b[1]); gz.appendChild(c);
+        var c = el("div", "gecen"); c.innerHTML = "<b>" + S("buGun", b[0]) + "</b>" + esc(b[1].length > 220 ? b[1].slice(0, 220) + "…" : b[1]); gz.appendChild(c);
     });
     return sf;
 }
@@ -436,7 +570,7 @@ function sagSayfa(t){
 function aySol(y, m){
     var sf = el("div", "sf sol"), ilk = new Date(y, m, 1), gs = new Date(y, m + 1, 0).getDate(), kayma = (ilk.getDay() + 6) % 7;
     var bas = new Date(y, m, 1 - kayma), satir = Math.ceil((kayma + gs) / 7);
-    sf.innerHTML = '<div class="ayh"><div class="ayad">' + AY[m] + '</div><div class="ayyil"><button class="yb" data-d="-1" title="Önceki yıl">‹</button><b>' + y + '</b><button class="yb" data-d="1" title="Sonraki yıl">›</button></div></div><div class="ayg"></div>';
+    sf.innerHTML = '<div class="ayh"><div class="ayad">' + AY[m] + '</div><div class="ayyil"><button class="yb" data-d="-1" title="' + S("oncekiYil") + '">‹</button><b>' + y + '</b><button class="yb" data-d="1" title="' + S("sonrakiYil") + '">›</button></div></div><div class="ayg"></div>';
     var izg = $(".ayg", sf); izg.appendChild(el("div", "hd", "")); GKISA.forEach(function(x){ izg.appendChild(el("div", "hd", x)); });
     for(var r = 0; r < satir; r++){
         var pz = new Date(bas); pz.setDate(bas.getDate() + r * 7 + 3);
@@ -447,7 +581,7 @@ function aySol(y, m){
             if(d.getMonth() !== m) b.classList.add("disari");
             if(t === bugun()) b.classList.add("bugun");
             if(t === SEC) b.classList.add("sec");
-            var tk = TATIL[t.slice(5)]; if(tk){ b.classList.add("tatil"); b.title = tk; }
+            var tk = tatil(t); if(tk){ b.classList.add("tatil"); b.title = tk; }
             var h = '<span class="n">' + d.getDate() + '</span>';
             if(g){
                 if(g.r) h += '<span class="ro">' + g.r + '</span>';
@@ -480,16 +614,16 @@ function ayYan(y, m){
         var d = parse(t), row = el("div", "gun-g"), a = "";
         ol.forEach(function(x){ a += "<div>" + (x.s ? "<b>" + x.s + "</b> · " : "◷ ") + esc(x.t) + "</div>"; });
         bit.slice(0, 3).forEach(function(x){ a += "<div>☐ " + esc(x.t) + "</div>"; });
-        if(bit.length > 3) a += "<div>… +" + (bit.length - 3) + " görev</div>";
+        if(bit.length > 3) a += "<div>" + S("dahaGorev", bit.length - 3) + "</div>";
         row.innerHTML = '<div class="t">' + d.getDate() + '<small>' + GKISA[(d.getDay() + 6) % 7] + '</small></div><div class="a">' + a + '</div>';
         (function(tt){ row.onclick = function(){ gunAc(tt, 1); }; })(t);
         liste.appendChild(row);
     }
-    sf.innerHTML = '<h3 style="margin-top:0">' + AY[m] + ' planı</h3><div class="ozet"><span><b>' + nOl + '</b> randevu</span><span><b>' + nBit + '</b> bekleyen görev</span><span><b>' + nNot + '</b> günlük yazısı</span></div>';
-    if(!liste.children.length) liste.appendChild(el("div", "bos", "Bu ay için henüz randevu ya da görev yok. Bir güne tıklayıp ekleyebilirsin."));
+    sf.innerHTML = '<h3 style="margin-top:0">' + S('ayPlani', AY[m]) + '</h3><div class="ozet"><span><b>' + nOl + '</b> ' + S('nRandevu') + '</span><span><b>' + nBit + '</b> ' + S('nGorev') + '</span><span><b>' + nNot + '</b> ' + S('nGunluk') + '</span></div>';
+    if(!liste.children.length) liste.appendChild(el("div", "bos", S("ayBos")));
     sf.appendChild(liste);
-    var nh = el("h3", "", "Ay notu"); sf.appendChild(nh);
-    var ta = el("textarea", "gunluk"); ta.placeholder = "Bu ayın hedefleri, notları…"; ta.value = (V.ay && V.ay[key]) || ""; ta.style.minHeight = "190px";
+    var nh = el("h3", "", S("ayNotu")); sf.appendChild(nh);
+    var ta = el("textarea", "gunluk"); ta.placeholder = S("ayNotuPh"); ta.value = (V.ay && V.ay[key]) || ""; ta.style.minHeight = "190px";
     ta.oninput = function(){ V.ay = V.ay || {}; V.ay[key] = ta.value; ta.style.height = "auto"; ta.style.height = Math.max(190, ta.scrollHeight + 4) + "px"; degisti(); };
     sf.appendChild(ta);
     return sf;
@@ -503,8 +637,8 @@ function yerlesim(){
     document.body.classList.toggle("dar", dar);
     slotSol.style.display = dar && SEKME !== "sol" ? "none" : "";
     slotSag.style.display = dar && SEKME !== "sag" ? "none" : "";
-    $("#sekSol").textContent = ayMi() ? "📅 Takvim" : "📋 Plan";
-    $("#sekSag").textContent = ayMi() ? "🗒 Ay planı" : "✍️ Günlük";
+    $("#sekSol").textContent = ayMi() ? S("sekTakvim") : S("sekPlan");
+    $("#sekSag").textContent = ayMi() ? S("sekAyPlan") : S("sekGunluk");
     $("#sekSol").classList.toggle("ac", SEKME === "sol");
     $("#sekSag").classList.toggle("ac", SEKME === "sag");
 }
@@ -518,8 +652,8 @@ function sekmeYaz(){
 }
 (function(){
     var s = $("#sekmeS");
-    AYK.forEach(function(k, i){
-        var b = el("button", "sk", k); b.type = "button"; b.style.background = "linear-gradient(90deg," + SEKRENK[i] + ",color-mix(in srgb," + SEKRENK[i] + " 78%,#000))"; b.title = AY[i];
+    SEKRENK.forEach(function(k, i){
+        var b = el("button", "sk", ""); b.type = "button"; b.style.background = "linear-gradient(90deg," + SEKRENK[i] + ",color-mix(in srgb," + SEKRENK[i] + " 78%,#000))";
         b.onclick = function(){
             if(kapakKapali()){ kapakAc(); }
             var yil = ayMi() ? AYG.getFullYear() : parse(SEC).getFullYear(), simdi = ayMi() ? AYG.getMonth() : parse(SEC).getMonth();
@@ -530,9 +664,9 @@ function sekmeYaz(){
 })();
 function basliklar(){
     var d = parse(SEC);
-    $("#bBugun").textContent = ayMi() ? "Bugün" : (SEC === bugun() ? "Bugün" : d.getDate() + " " + AY[d.getMonth()].slice(0, 3));
-    $("#bGor").textContent = ayMi() ? "📖" : "📅"; $("#bGor").title = ayMi() ? "Gün sayfası" : "Ay sayfası";
-    document.title = (ayMi() ? AY[AYG.getMonth()] + " " + AYG.getFullYear() : uzun(d)) + " · " + (V.ayar.baslik || "Ajanda ve Notlar");
+    $("#bBugun").textContent = ayMi() ? S("bugun") : (SEC === bugun() ? S("bugun") : d.getDate() + " " + AY[d.getMonth()].slice(0, 3));
+    $("#bGor").textContent = ayMi() ? "📖" : "📅"; $("#bGor").title = ayMi() ? S("gunPg") : S("ayPg");
+    document.title = (ayMi() ? AY[AYG.getMonth()] + " " + AYG.getFullYear() : uzun(d)) + " · " + (V.ayar.baslik || S("baslik"));
     sekmeYaz();
 }
 function gunAc(t, yon){
@@ -634,11 +768,11 @@ function kapakAc(){ if(!kapakKapali()) return; kapak.classList.add("acik"); setT
 kapak.onclick = kapakAc;
 function kapakYili(){ if(V.ayar.yil) return V.ayar.yil; var n = new Date(); return n.getMonth() === 11 ? n.getFullYear() + 1 : n.getFullYear(); }
 function kapakYaz(){
-    var y = kapakYili(), bs = V.ayar.baslik || "Ajanda ve Notlar";
+    var y = kapakYili(), bs = V.ayar.baslik || S("baslik");
     $("#kHarf").textContent = V.ayar.harf || "S O A";
     $("#kUst").textContent = bs;
     $("#kYil").textContent = String(y);
-    $("#kAlt").textContent = "Ocak " + y + " – Aralık " + y;
+    $("#kAlt").textContent = AY[0] + " " + y + " – " + AY[11] + " " + y;
     $("#uBaslik").textContent = bs;
 }
 
@@ -658,11 +792,11 @@ $("#araGir").oninput = function(){
     var bul = [];
     Object.keys(V.gun).sort().reverse().forEach(function(t){
         var g = V.gun[t];
-        (g.g || []).forEach(function(x){ if(x.t.toLocaleLowerCase("tr").indexOf(q) >= 0) bul.push([t, "Görev", x.t]); });
-        (g.o || []).forEach(function(x){ if(x.t.toLocaleLowerCase("tr").indexOf(q) >= 0) bul.push([t, "Randevu", (x.s ? x.s + " · " : "") + x.t]); });
-        if(g.y && g.y.toLocaleLowerCase("tr").indexOf(q) >= 0) bul.push([t, "Günlük", g.y]);
+        (g.g || []).forEach(function(x){ if(x.t.toLocaleLowerCase("tr").indexOf(q) >= 0) bul.push([t, S("sGorev"), x.t]); });
+        (g.o || []).forEach(function(x){ if(x.t.toLocaleLowerCase("tr").indexOf(q) >= 0) bul.push([t, S("sRandevu"), (x.s ? x.s + " · " : "") + x.t]); });
+        if(g.y && g.y.toLocaleLowerCase("tr").indexOf(q) >= 0) bul.push([t, S("sGunluk"), g.y]);
     });
-    if(!bul.length){ sn.appendChild(el("div", "bos", "Bir şey bulunamadı.")); return; }
+    if(!bul.length){ sn.appendChild(el("div", "bos", S("sYok"))); return; }
     bul.slice(0, 60).forEach(function(b){
         var s = el("div", "sat"), d = parse(b[0]);
         s.innerHTML = "<small>" + uzun(d) + " · " + b[1] + "</small>" + vurgula(b[2], q);
@@ -674,26 +808,30 @@ $("#araGir").oninput = function(){
 /* ---------- menü, yedek, kurulum ---------- */
 var kurOlay = null;
 window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); kurOlay = e; });
-window.addEventListener("appinstalled", function(){ kurOlay = null; toast("Ajandam kuruldu."); });
+window.addEventListener("appinstalled", function(){ kurOlay = null; toast(S("kuruldu")); });
 function yedekYazisi(){
     var n = Object.keys(V.gun).length, z = V.yedek ? new Date(V.yedek) : null;
-    $("#mYedekAlt").textContent = z ? "Son yedek: " + uzun(z) : "Henüz yedek almadın.";
-    $("#bilgi").innerHTML = "Notların <b>sadece bu cihazın tarayıcısında</b> durur, internete gönderilmez. Telefonu değiştirirsen, tarayıcı verisini silersen ya da bu sayfayı başka tarayıcıdan açarsan notlar görünmez. Bu yüzden ara sıra <b>Yedek al</b> yap ve dosyayı Drive, e-posta ya da bilgisayarına kaydet.<br>Kayıtlı gün sayısı: <b>" + n + "</b>" + (depoVar ? "" : " · <span style='color:var(--kirmizi)'>kayıt kapalı!</span>") + "<br>Kısayollar: ← → gün/ay, T bugün, A gün/ay sayfası, Ctrl+F ara.";
-    $("#mHatAlt").textContent = "Şu an: randevudan " + (dakika() > 0 ? dakika() + " dakika önce ve saatinde" : "sadece saatinde");
-    $("#mBildirimAlt").textContent = (window.Notification && Notification.permission === "granted") ? "Açık. Bildirim, uygulama açıkken randevu saatinde gelir." : "Bildirim, uygulama açıkken randevu saatinde gelir; kapalıyken gelmez.";
-    $("#mBaslikAlt").textContent = "Şu an: " + (V.ayar.harf || "S O A") + " · " + (V.ayar.baslik || "Ajanda ve Notlar") + " · " + kapakYili();
-    $("#mKapakAlt").textContent = V.ayar.kapakYok ? "Şu an kapalı: ajanda doğrudan açılır." : "Şu an açık: her açılışta kapağa dokunarak açarsın.";
+    $("#mYedekAlt").textContent = z ? S("sonYedek", uzun(z)) : S("yedekYok");
+    $("#bilgi").innerHTML = S("bilgi", n, depoVar ? "" : " · <span style='color:var(--kirmizi)'>" + S("kayitKapali") + "</span>");
+    $("#mHatAlt").textContent = dakika() > 0 ? S("hatAlt", dakika()) : S("hatAlt0");
+    $("#mBildirimAlt").textContent = (window.Notification && Notification.permission === "granted") ? S("bildAcik") : S("bildKapali");
+    $("#mBaslikAlt").textContent = S("simdi", V.ayar.harf || "S O A", V.ayar.baslik || S("baslik"), kapakYili());
+    $("#mKapakAlt").textContent = V.ayar.kapakYok ? S("kapakKapali") : S("kapakAcik");
     $("#mKur").style.display = kurOlay ? "" : "none";
 }
 $("#bMenu").onclick = function(){ if(kapakKapali()) kapakAc(); yedekYazisi(); $("#katMenu").classList.add("ac"); };
 $("#mKur").onclick = function(){ if(!kurOlay) return; kurOlay.prompt(); kurOlay.userChoice.then(function(){ kurOlay = null; yedekYazisi(); }); };
 $("#mBaslik").onclick = function(){
-    var h = prompt("Kapaktaki harfler:", V.ayar.harf || "S O A"); if(h === null) return;
-    var b = prompt("Başlık:", V.ayar.baslik || "Ajanda ve Notlar"); if(b === null) return;
-    var y = prompt("Kapaktaki yıl (örn. 2028). Boş bırakırsan yıl kendiliğinden seçilir:", V.ayar.yil || ""); if(y === null) return;
-    V.ayar.harf = h.trim().slice(0, 14) || "S O A"; V.ayar.baslik = b.trim().slice(0, 40) || "Ajanda ve Notlar";
+    var h = prompt(S("pHarf"), V.ayar.harf || "S O A"); if(h === null) return;
+    var b = prompt(S("pBaslik"), V.ayar.baslik || S("baslik")); if(b === null) return;
+    var y = prompt(S("pYil"), V.ayar.yil || ""); if(y === null) return;
+    V.ayar.harf = h.trim().slice(0, 14) || "S O A"; V.ayar.baslik = (b.trim() === S("baslik")) ? "" : b.trim().slice(0, 40);
     var yn = parseInt(y, 10); V.ayar.yil = (yn >= 2000 && yn <= 2100) ? yn : 0;
     kaydetHemen(); kapakYaz(); yedekYazisi(); basliklar();
+};
+$("#mDil").onclick = function(){
+    var sira = ["tr", "en", "de"], yeni = sira[(sira.indexOf(DIL) + 1) % 3];
+    V.ayar.dil = yeni; kaydetHemen(); dilUygula(); kapakYaz(); yenile(); yedekYazisi(); toast(S("dilAdi", DIZ[yeni].ad));
 };
 $("#mKapak").onclick = function(){ V.ayar.kapakYok = !V.ayar.kapakYok; kaydetHemen(); yedekYazisi(); };
 $("#mYedek").onclick = function(){
@@ -701,7 +839,7 @@ $("#mYedek").onclick = function(){
     var s = JSON.stringify(V, null, 1), b = new Blob([s], { type: "application/json" }), a = document.createElement("a");
     a.href = URL.createObjectURL(b); a.download = "ajanda-yedek-" + bugun() + ".json"; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    V.yedek = Date.now(); kaydetHemen(); yedekYazisi(); toast("Yedek dosyası indirildi.");
+    V.yedek = Date.now(); kaydetHemen(); yedekYazisi(); toast(S("yedekIndi"));
 };
 $("#mYukle").onclick = function(){ $("#dosya").click(); };
 $("#dosya").onchange = function(){
@@ -711,17 +849,17 @@ $("#dosya").onchange = function(){
         try{
             var v = JSON.parse(r.result); if(!v || typeof v.gun !== "object") throw 0;
             var n = Object.keys(v.gun).length;
-            if(!confirm("Bu yedekte " + n + " gün var. Şu anki notların silinip yedektekiler yüklensin mi?")) return;
-            V = v; V.ayar = V.ayar || {}; V.ay = V.ay || {}; kaydetHemen(); kapatHepsi(); kapakYaz(); yenile(); toast("Yedek yüklendi.");
-        }catch(e){ toast("Bu dosya bir ajanda yedeği değil."); }
+            if(!confirm(S("yedekSor", n))) return;
+            V = v; V.ayar = V.ayar || {}; V.ay = V.ay || {}; kaydetHemen(); kapatHepsi(); kapakYaz(); yenile(); toast(S("yedekYuklendi"));
+        }catch(e){ toast(S("yedekDegil")); }
     };
     r.readAsText(f);
 };
 $("#mBildirim").onclick = function(){ bildirimIste(true); };
 function bildirimIste(goster){
-    if(!window.Notification){ if(goster) toast("Bu tarayıcı bildirim desteklemiyor."); return; }
+    if(!window.Notification){ if(goster) toast(S("bildYok")); return; }
     if(Notification.permission === "default") Notification.requestPermission().then(function(){ yedekYazisi(); });
-    else if(goster) toast(Notification.permission === "granted" ? "Bildirimler zaten açık." : "Bildirim engellenmiş. Tarayıcı ayarlarından izin ver.");
+    else if(goster) toast(S(Notification.permission === "granted" ? "bildZaten" : "bildEngel"));
 }
 
 /* ---------- telefon takvimine ekleme (.ics) ---------- */
@@ -757,7 +895,7 @@ $("#tkIndir").onclick = function(){
     var b = new Blob([icsYap(bekleyen.l, bekleyen.t)], { type: "text/calendar;charset=utf-8" }), a = document.createElement("a");
     a.href = URL.createObjectURL(b); a.download = "ajanda-" + bekleyen.t + ".ics"; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-    kapatHepsi(); toast("Dosya indirildi. Dokunup Takvim ile aç; alarmlar hazır gelir.");
+    kapatHepsi(); toast(S("tkBitti"));
 };
 $("#tkGoogle").onclick = function(){
     if(!bekleyen) return;
@@ -768,16 +906,8 @@ $("#tkGoogle").onclick = function(){
     kapatHepsi();
 };
 $("#mHat").onclick = function(){
-    var s = prompt("Takvime eklerken, randevudan kaç dakika önce de hatırlatma gelsin? (0 = sadece randevu saatinde)", dakika());
+    var s = prompt(S("hatSor"), dakika());
     if(s === null) return; var n = parseInt(s, 10); V.ayar.hat = (n >= 0 && n <= 1440) ? n : 10; kaydetHemen(); yedekYazisi();
-};
-
-/* ---------- hediye et ---------- */
-$("#mHediye").onclick = function(){
-    var url = location.origin + location.pathname.replace(/index\.html$/, "");
-    var metin = "🎁 Yeni yıl hediyem: Ajanda ve Notlar.\nBağlantıyı Chrome'da aç, ⋮ menüsünden “Ana ekrana ekle”ye bas. Notların sadece senin telefonunda kalır, kimse göremez.\n" + url;
-    if(navigator.share){ navigator.share({ title: "Ajanda ve Notlar", text: metin }).catch(function(){}); return; }
-    try{ navigator.clipboard.writeText(metin).then(function(){ toast("Mesaj kopyalandı, istediğin yere yapıştır."); }); }catch(e){ prompt("Bu mesajı kopyala:", metin); }
 };
 
 /* ---------- toast ve hatırlatma ---------- */
@@ -792,23 +922,24 @@ function hatirlatKontrol(){
         var p = x.s.split(":"), k = +p[0] * 60 + +p[1];
         if(dk >= k && dk - k <= 3){
             atesli[x.id] = 1; toast("🔔 " + x.s + " · " + x.t);
-            try{ if(window.Notification && Notification.permission === "granted") new Notification(V.ayar.baslik || "Ajanda ve Notlar", { body: x.s + " · " + x.t, icon: "icon-192.png" }); }catch(e){}
+            try{ if(window.Notification && Notification.permission === "granted") new Notification(V.ayar.baslik || S("baslik"), { body: x.s + " · " + x.t, icon: "icon-192.png" }); }catch(e){}
         }
     });
 }
 function acilisOzet(){
     var g = V.gun[bugun()]; if(!g) return;
     var bit = (g.g || []).filter(function(x){ return !x.ok; }).length, ol = (g.o || []).length;
-    if(bit || ol) toast("Bugün: " + (ol ? ol + " randevu" : "") + (ol && bit ? ", " : "") + (bit ? bit + " görev" : ""));
+    if(bit || ol) toast(S("bugunOz", (ol ? S("nR", ol) : "") + (ol && bit ? ", " : "") + (bit ? S("nG", bit) : "")));
 }
 function yedekHatirlat(){
     var n = Object.keys(V.gun).length; if(n < 5) return;
     var gun = V.yedek ? (Date.now() - V.yedek) / 864e5 : 999;
-    if(gun > 30){ try{ if(sessionStorage.getItem("yh")) return; sessionStorage.setItem("yh", "1"); }catch(e){} setTimeout(function(){ toast("Bir aydır yedek almadın. Menüden “Yedek al” yapabilirsin."); }, 6000); }
+    if(gun > 30){ try{ if(sessionStorage.getItem("yh")) return; sessionStorage.setItem("yh", "1"); }catch(e){} setTimeout(function(){ toast(S("yedekHat")); }, 6000); }
 }
 
 /* ---------- başlat ---------- */
 V = yukle(); V.ayar = V.ayar || {}; V.ay = V.ay || {};
+dilUygula();
 if(V.ayar.gorunum !== "ay") V.ayar.gorunum = "gun";
 kapakYaz();
 if(V.ayar.kapakYok) kapak.classList.add("yok");
